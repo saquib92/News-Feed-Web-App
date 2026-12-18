@@ -15,7 +15,6 @@ class RegistrationController extends GetxController {
       TextEditingController();
 
   var isLoading = false.obs;
-
   var isPasswordVisible = false.obs;
   var isConfirmPasswordVisible = false.obs;
 
@@ -48,8 +47,10 @@ class RegistrationController extends GetxController {
 
     try {
       isLoading.value = true;
-      await userRepository.registerUser(user, password);
-      Get.offNamed(RoutingNames.newsFeed);
+      final registered = await userRepository.registerUser(user, password);
+      if (registered) {
+        Get.offNamed(RoutingNames.newsFeed);
+      }
     } catch (e) {
       Get.snackbar(
         "Registration Failed",
@@ -68,7 +69,7 @@ class RegistrationController extends GetxController {
       return 'Please enter your email';
     }
     final emailRegex =
-        RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+        RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
     if (!emailRegex.hasMatch(value)) {
       return 'Please enter a valid email';
     }
