@@ -17,7 +17,7 @@ class UserRepository extends GetxController {
     return _auth.currentUser != null;
   }
 
-  Future<void> registerUser(UserModel user, String password) async {
+  Future<bool> registerUser(UserModel user, String password) async {
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
         email: user.email ?? '',
@@ -44,6 +44,7 @@ class UserRepository extends GetxController {
         backgroundColor: Colors.green.shade500,
         colorText: Colors.white,
       );
+      return true;
     } on FirebaseAuthException catch (e) {
       Get.snackbar(
         "Error",
@@ -52,6 +53,7 @@ class UserRepository extends GetxController {
         backgroundColor: Colors.red.shade500,
         colorText: Colors.white,
       );
+      return false;
     } catch (e) {
       Get.snackbar(
         "Error",
@@ -61,6 +63,7 @@ class UserRepository extends GetxController {
         colorText: Colors.white,
       );
       debugPrint("error: ${e.toString()}");
+      return false;
     }
   }
 
