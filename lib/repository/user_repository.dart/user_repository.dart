@@ -19,20 +19,23 @@ class UserRepository extends GetxController {
 
   Future<void> registerUser(UserModel user, String password) async {
     try {
-      UserCredential cred = await _auth.createUserWithEmailAndPassword(
+      final credential = await _auth.createUserWithEmailAndPassword(
         email: user.email ?? '',
         password: password,
       );
 
-      UserModel newUser = UserModel(
-        id: cred.user?.uid,
+      final newUser = UserModel(
+        id: credential.user?.uid,
         email: user.email,
         fullName: user.fullName,
         phoneNo: user.phoneNo,
-        password: password,
       );
 
-      await _db.collection("Users").doc(cred.user?.uid).set(newUser.toJson());
+      // Passwords belong in Firebase Authentication, never in Firestore.
+      await _db
+          .collection("Users")
+          .doc(credential.user?.uid)
+          .set(newUser.toJson());
 
       Get.snackbar(
         "Success",
@@ -156,7 +159,6 @@ class UserRepository extends GetxController {
     print('Published Date: ${article.publishedDate}');
     print('Data to be sent: ${article.toJson()}');
 
-    // Update the article in Firestore
     try {
       await _db
           .collection('news_articles')
@@ -169,48 +171,15 @@ class UserRepository extends GetxController {
         backgroundColor: Colors.green.shade500,
         colorText: Colors.white,
       );
-      Get.offAllNamed(RoutingNames.newsFeed);
-    } catch (error) {
-      print('Error updating article: $error'); // Debug print
+    } catch (e) {
+      debugPrint('Error updating article: $e');
       Get.snackbar(
         "Error",
-        "Failed to update article: $error",
+        "Failed to update article. Please try again.",
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.shade500,
         colorText: Colors.white,
       );
     }
-  }
-
-  Future<void> deleteArticle(String articleId) async {
-    if (currentUser == null) {
-      Get.snackbar(
-        "Error",
-        "You must be logged in to delete an article.",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade500,
-        colorText: Colors.white,
-      );
-      return;
-    }
-
-    // Delete the article from Firestore
-    await _db.collection('news_articles').doc(articleId).delete().then((_) {
-      Get.snackbar(
-        "Success",
-        "Article deleted successfully",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.green.shade500,
-        colorText: Colors.white,
-      );
-    }).catchError((error) {
-      Get.snackbar(
-        "Error",
-        "Failed to delete article: $error",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade500,
-        colorText: Colors.white,
-      );
-    });
   }
 }
