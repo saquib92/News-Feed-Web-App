@@ -44,7 +44,6 @@ class RegistrationController extends GetxController {
       fullName: fullNameController.text.trim(),
       email: emailController.text.trim(),
       phoneNo: phoneController.text.trim(),
-      password: password,
     );
 
     try {
@@ -69,7 +68,7 @@ class RegistrationController extends GetxController {
       return 'Please enter your email';
     }
     final emailRegex =
-        RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+        RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
     if (!emailRegex.hasMatch(value)) {
       return 'Please enter a valid email';
     }
